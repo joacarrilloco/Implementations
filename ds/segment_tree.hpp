@@ -1,11 +1,11 @@
 template< typename T, const T MERGE(const T&, const T&) >
-struct node
+struct SegmentTree
 {
   int l, r, mid;
   T val;
-  std::unique_ptr<node<T,MERGE>> L, R;
+  std::unique_ptr<SegmentTree<T,MERGE>> L, R;
  
-  node( int _l, int _r ) : l( _l ), r ( _r )
+  SegmentTree( int _l, int _r ) : l( _l ), r ( _r )
   {
     mid = ( l + r ) >> 1;
     if( l == r ) 
@@ -13,8 +13,8 @@ struct node
       val = T();
       return; 
     }
-    L = std::make_unique<node<T,MERGE>>( l, mid );
-    R = std::make_unique<node<T,MERGE>>( mid + 1, r );
+    L = std::make_unique<SegmentTree<T,MERGE>>( l, mid );
+    R = std::make_unique<SegmentTree<T,MERGE>>( mid + 1, r );
     val = MERGE( L-> val, R-> val );
   }
  

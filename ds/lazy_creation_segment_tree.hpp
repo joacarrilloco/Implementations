@@ -1,20 +1,20 @@
-struct Node
+struct LazyCreationSegmentTree
 {
-  Node *left, *right;
+  LazyCreationSegmentTree *left, *right;
   int val, lv, rv;
   bool prog;
 
-  Node(int l, int r)
+  LazyCreationSegmentTree(int l, int r)
   {
     val = prog = 0;
     lv = l, rv = r;
-    left = right = NULL;
+    left = right = nullptr;
   }
 
-  ~Node()
+  ~LazyCreationSegmentTree()
   {
-    if( left != NULL ) delete left;
-    if( right != NULL ) delete right;
+    if( left != nullptr ) delete left;
+    if( right != nullptr ) delete right;
   }
 
   void propagate()
@@ -25,8 +25,8 @@ struct Node
       if( lv != rv ) 
       {
         ll mid = ( lv + rv ) / 2;
-        if( left == NULL ) left = new Node( lv, mid );
-        if( right == NULL ) right = new Node( mid + 1, rv );
+        if( left == nullptr ) left = new LazyCreationSegmentTree( lv, mid );
+        if( right == nullptr ) right = new LazyCreationSegmentTree( mid + 1, rv );
         left->prog^=1, right->prog^=1;
       }
       prog = 0;
@@ -38,8 +38,8 @@ struct Node
 
     ll mid = ( lv + rv ) / 2;
 
-    if( lv != rv && left == NULL ) left = new Node( lv, mid );
-    if( lv != rv && right == NULL ) right = new Node( mid + 1, rv );
+    if( lv != rv && left == nullptr ) left = new LazyCreationSegmentTree( lv, mid );
+    if( lv != rv && right == nullptr ) right = new LazyCreationSegmentTree( mid + 1, rv );
     
     propagate();
 
@@ -60,13 +60,13 @@ struct Node
     if( left->val == 0 ) 
     {
       delete left;
-      left = NULL;
+      left = nullptr;
     }
 
     if( right-> val == 0 )
     {
      delete right;
-     right = NULL;
+     right = nullptr;
     }
   }
 

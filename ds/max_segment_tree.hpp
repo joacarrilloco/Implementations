@@ -3,13 +3,13 @@
 const int INITIAL_VALUE = 0;
 
 template< typename T, const T& MAX(const T&, const T&) = std::max >
-struct node
+struct MaxSegmentTree
 {
   int l, r, mid;
   T mx;
-  std::unique_ptr<node<T,MAX>> L, R;
+  std::unique_ptr<MaxSegmentTree<T,MAX>> L, R;
 
-  node( int ll, int rr ) : l( ll ), r ( rr )
+  MaxSegmentTree( int ll, int rr ) : l( ll ), r ( rr )
   {
     mid = ( l + r ) >> 1;
     if( l == r ) 
@@ -17,8 +17,8 @@ struct node
       mx = INITIAL_VALUE;
       return; 
     }
-    L = std::make_unique<node<T,MAX>>( l, mid );
-    R = std::make_unique<node<T,MAX>>( mid + 1, r );
+    L = std::make_unique<MaxSegmentTree<T,MAX>>( l, mid );
+    R = std::make_unique<MaxSegmentTree<T,MAX>>( mid + 1, r );
     mx = MAX( L-> mx, R-> mx );
   }
 
