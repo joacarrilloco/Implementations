@@ -15,10 +15,10 @@ int max_merge( const int &a, const int &b ) { return std::max( a, b ); }
 int min_merge( const int &a, const int &b ) { return std::min( a, b ); }
 std::string join( const std::string &a, const std::string &b ) { return a + b; }
 
-using SumTree = SegmentTree<long long, add>;
-using MaxTree = SegmentTree<int, max_merge>;
-using MinTree = SegmentTree<int, min_merge>;
-using JoinTree = SegmentTree<std::string, join>;
+using SumTree = ds::SegmentTree<long long, add>;
+using MaxTree = ds::SegmentTree<int, max_merge>;
+using MinTree = ds::SegmentTree<int, min_merge>;
+using JoinTree = ds::SegmentTree<std::string, join>;
 
 const int LOWEST = std::numeric_limits<int>::lowest();
 const int HIGHEST = std::numeric_limits<int>::max();

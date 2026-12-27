@@ -2,6 +2,9 @@
 #include <cassert>
 #include <memory>
 
+namespace ds
+{
+
 // Segment tree over the positions [l, r]: set one position, query any range.
 //
 // T      type of the values
@@ -59,3 +62,5 @@ private:
   int l, r;
   T val;
 };
+
+}  // namespace ds

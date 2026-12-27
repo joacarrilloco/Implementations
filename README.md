@@ -7,7 +7,7 @@ Algorithms and data structures I wrote and used in ICPC contests (two-time ICPC 
 **Data structures** (`ds/`)
 - `segment_tree.hpp`: segment tree with any merge function (sum, max, min, ...), set a position and query a range
 - `lazy_segment_tree.hpp`: segment tree with range updates, whose nodes are created and propagated lazily, for very large ranges
-- `binary_indexed_tree.hpp`: Fenwick tree
+- `binary_indexed_tree.hpp`: Fenwick tree, add to a position, sum a range and find where the running total reaches a target
 
 **Graphs and flows** (`graphs/`)
 - `dinic.hpp`: maximum flow with Dinic's algorithm
@@ -25,7 +25,7 @@ Algorithms and data structures I wrote and used in ICPC contests (two-time ICPC 
 
 ## Usage
 
-The two segment trees are self-contained C++17 headers: include them, or paste them into a single-file submission.
+The headers in `ds/` are self-contained C++17 headers: include them, or paste them into a single-file submission. Everything is in `namespace ds`; in a contest you can add `using namespace ds;`.
 
 ```cpp
 #include <algorithm>
@@ -37,10 +37,24 @@ int max_merge( const int &a, const int &b ) { return std::max( a, b ); }
 
 int main()
 {
-  SegmentTree<int, max_merge> t( 0, 3, std::numeric_limits<int>::lowest() );
+  ds::SegmentTree<int, max_merge> t( 0, 3, std::numeric_limits<int>::lowest() );
   t.set_value( 1, -5 );
   t.set_value( 3, -2 );
   std::cout << t.query( 0, 2 ) << "\n";   // -5
+}
+```
+
+```cpp
+#include <iostream>
+#include "ds/binary_indexed_tree.hpp"
+
+int main()
+{
+  ds::BinaryIndexedTree<long long> t( 5 );       // positions 0 to 4
+  t.add( 0, 2 );
+  t.add( 2, 3 );
+  std::cout << t.query_range( 1, 4 ) << "\n"; // 3
+  std::cout << t.lower_bound( 5 ) << "\n";    // 2: the total reaches 5 there
 }
 ```
 

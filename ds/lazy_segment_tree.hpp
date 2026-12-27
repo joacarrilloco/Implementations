@@ -2,6 +2,9 @@
 #include <cassert>
 #include <memory>
 
+namespace ds
+{
+
 // Segment tree over the positions [l, r]: update a whole range at once.
 // Nodes are created only when an update reaches them, so the range can have
 // billions of positions.
@@ -78,3 +81,5 @@ private:
     }
   }
 };
+
+}  // namespace ds

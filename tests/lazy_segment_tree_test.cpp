@@ -11,18 +11,18 @@
 // Sum tree: update adds u to every position, value() is the total.
 long long sum_prop_v( long long val, long long add, int len ) { return val + add * len; }
 long long add( long long a, long long b ) { return a + b; }
-using SumTree = LazySegmentTree<long long, long long, sum_prop_v, add, add>;
+using SumTree = ds::LazySegmentTree<long long, long long, sum_prop_v, add, add>;
 
 // Max tree: update adds u to every position, value() is the maximum.
 long long max_prop_v( long long val, long long add, int ) { return val + add; }
 long long max_merge( long long a, long long b ) { return std::max( a, b ); }
-using MaxTree = LazySegmentTree<long long, long long, max_prop_v, add, max_merge>;
+using MaxTree = ds::LazySegmentTree<long long, long long, max_prop_v, add, max_merge>;
 
 // Flip tree: update flips 0s and 1s, value() is how many 1s there are.
 int flip_prop_v( int val, bool, int len ) { return len - val; }
 bool flip_prop_p( bool a, bool b ) { return a != b; }
 int count_merge( int a, int b ) { return a + b; }
-using FlipTree = LazySegmentTree<int, bool, flip_prop_v, flip_prop_p, count_merge>;
+using FlipTree = ds::LazySegmentTree<int, bool, flip_prop_v, flip_prop_p, count_merge>;
 
 void test_examples()
 {

@@ -1,49 +1,66 @@
 #pragma once
+#include<vector>
+#include<cassert>
 
-const int LG = 20;
-
-struct BinaryIndexedTree
+namespace ds
 {
-  vector< long long > bit;
 
-  BinaryIndexedTree( int n )
+template< typename T >
+class BinaryIndexedTree
+{
+public:
+  BinaryIndexedTree( int _n ) : n( _n )
   {
+    assert( n > 0 );
     bit.resize( n + 1 );
+    LG = 32 - __builtin_clz( n );
   }
 
-  void add( int x, long long del )
+  void add( int x, T del )
   {
+    assert( 0 <= x && x < n );
     for( ++x; x < (int) bit.size(); x += x & -x )
       bit[x] += del;
   }
 
-  long long query( int x )
+  // Sum of the positions [0, x]. x can be -1, for an empty range
+  T query( int x ) const
   {
-    long long ans = 0;
+    assert( -1 <= x && x < n );
+    T ans{};
     for( ++x; x; x -= x & -x )
       ans += bit[x];
 
     return ans;
   }
 
-  long long query_range( int l, int r )
+  T query_range( int l, int r ) const
   {
+    assert( 0 <= l && l <= r && r < n );
     return query( r ) - query( l - 1 );
   }
 
-  int query_last_LE( long long lb )
+  // First x with query( x ) >= target, or n if there is none.
+  // Needs all values to be >= 0
+  int lower_bound( T target ) const
   {
-    long long sum = 0;
+    T sum {};
     int x = 0;
     for( int l = LG; l >= 0; --l )
     {
       int y = x + ( 1 << l );
-      if( y < (int) bit.size() && sum + bit[y] <= lb )
+      if( y < (int) bit.size() && sum + bit[y] < target )
       {
         x = y;
         sum += bit[x];
       }
     }
-    return --x;
+    return x;
   }
+
+private:
+  int n, LG;
+  std::vector< T > bit;
 };
+
+}  // namespace ds
