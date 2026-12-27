@@ -4,21 +4,52 @@ Algorithms and data structures I wrote and used in ICPC contests (two-time ICPC 
 
 ## Contents
 
-**Graphs and flows**
-- `Dinics.cpp`: maximum flow with Dinic's algorithm
-- `MCMF.cpp`: min-cost max-flow with Dijkstra on reduced costs
+**Data structures** (`ds/`)
+- `segment_tree.hpp`: segment tree with any merge function (sum, max, min, ...), set a position and query a range
+- `lazy_segment_tree.hpp`: segment tree with range updates, whose nodes are created and propagated lazily, for very large ranges
+- `binary_indexed_tree.hpp`: Fenwick tree
 
-**Strings** (`stringsAlgs.cpp`)
+**Graphs and flows** (`graphs/`)
+- `dinic.hpp`: maximum flow with Dinic's algorithm
+- `mcmf.hpp`: min-cost max-flow with Dijkstra on reduced costs
+
+**Strings** (`strings/string_algs.hpp`)
 - KMP prefix function and pattern search
 - Z-function
 - Manacher's algorithm (longest palindromes)
 - Minimum cyclic rotation
 - Suffix array with counting sort
 
-**Data structures**
-- `Data Structures/Binary Indexed Tree.cpp`: Fenwick tree
-- `Data Structures/Segment Tree.cpp`, `Max Segment Tree.cpp`: segment trees
-- `lazyCreationPropagationST.cpp`: dynamic segment tree whose nodes are created and propagated lazily, for very large ranges
+**Math** (`math/`)
+- `berlekamp_massey.hpp`: shortest linear recurrence of a sequence modulo 998244353
 
-**Math**
-- `Berlekamp-Massey.cpp`: shortest linear recurrence of a sequence modulo 998244353
+## Usage
+
+The two segment trees are self-contained C++17 headers: include them, or paste them into a single-file submission.
+
+```cpp
+#include <algorithm>
+#include <iostream>
+#include <limits>
+#include "ds/segment_tree.hpp"
+
+int max_merge( const int &a, const int &b ) { return std::max( a, b ); }
+
+int main()
+{
+  SegmentTree<int, max_merge> t( 0, 3, std::numeric_limits<int>::lowest() );
+  t.set_value( 1, -5 );
+  t.set_value( 3, -2 );
+  std::cout << t.query( 0, 2 ) << "\n";   // -5
+}
+```
+
+The files in `tests/` have more examples. The other files are contest snippets that I am still turning into reusable headers.
+
+## Tests
+
+```
+make test
+```
+
+This needs `g++` and `make`. It builds and runs every `tests/*_test.cpp`, which compare each structure with a brute-force version on random inputs.
