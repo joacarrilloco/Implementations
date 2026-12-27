@@ -1,15 +1,17 @@
+#pragma once
+
 const int LG = 20;
 
-struct BIT
+struct BinaryIndexedTree
 {
   vector< long long > bit;
 
-  BIT( int n )
+  BinaryIndexedTree( int n )
   {
     bit.resize( n + 1 );
   }
 
-  void add( int x, int del )
+  void add( int x, long long del )
   {
     for( ++x; x < (int) bit.size(); x += x & -x )
       bit[x] += del;

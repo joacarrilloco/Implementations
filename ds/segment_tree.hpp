@@ -1,9 +1,11 @@
+#pragma once
+
 template< typename T, const T MERGE(const T&, const T&) >
 struct SegmentTree
 {
   int l, r, mid;
   T val;
-  std::unique_ptr<SegmentTree<T,MERGE>> L, R;
+  std::unique_ptr<SegmentTree<T,MERGE>> left, right;
  
   SegmentTree( int _l, int _r ) : l( _l ), r ( _r )
   {
@@ -13,9 +15,9 @@ struct SegmentTree
       val = T();
       return; 
     }
-    L = std::make_unique<SegmentTree<T,MERGE>>( l, mid );
-    R = std::make_unique<SegmentTree<T,MERGE>>( mid + 1, r );
-    val = MERGE( L-> val, R-> val );
+    left = std::make_unique<SegmentTree<T,MERGE>>( l, mid );
+    right = std::make_unique<SegmentTree<T,MERGE>>( mid + 1, r );
+    val = MERGE( left-> val, right-> val );
   }
  
   void set_value( int x, const T n_val )
@@ -25,8 +27,8 @@ struct SegmentTree
       val = n_val;
       return;
     }
-    ( x <= mid ? L : R ) -> set_value( x, n_val );
-    val = MERGE( L-> val, R-> val );
+    ( x <= mid ? left : right ) -> set_value( x, n_val );
+    val = MERGE( left-> val, right-> val );
   }
  
   T query( int x, int y )
@@ -34,8 +36,8 @@ struct SegmentTree
     if( x == l && y == r )
       return val;
  
-    if( y <= mid ) return L->query( x, y );
-    if( x > mid ) return R->query( x, y );
-    return MERGE( L->query( x, mid ), R ->query( mid + 1, y ) );
+    if( y <= mid ) return left->query( x, y );
+    if( x > mid ) return right->query( x, y );
+    return MERGE( left->query( x, mid ), right ->query( mid + 1, y ) );
   }
 };

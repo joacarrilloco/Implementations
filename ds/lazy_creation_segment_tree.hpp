@@ -1,73 +1,58 @@
+#pragma once
+#include <memory>
+
 struct LazyCreationSegmentTree
 {
-  LazyCreationSegmentTree *left, *right;
-  int val, lv, rv;
-  bool prog;
+  std::unique_ptr<LazyCreationSegmentTree> left, right;
+  int val = 0, l, r;
+  bool prop = false;
 
-  LazyCreationSegmentTree(int l, int r)
+  LazyCreationSegmentTree(int _l, int _r) : l ( _l ), r ( _r )
   {
-    val = prog = 0;
-    lv = l, rv = r;
-    left = right = nullptr;
-  }
-
-  ~LazyCreationSegmentTree()
-  {
-    if( left != nullptr ) delete left;
-    if( right != nullptr ) delete right;
   }
 
   void propagate()
   {
-    if( prog )
+    if( prop )
     {
-      val = ( rv - lv + 1 ) - val;
-      if( lv != rv ) 
+      val = ( r - l + 1 ) - val;
+      if( l != r ) 
       {
-        ll mid = ( lv + rv ) / 2;
-        if( left == nullptr ) left = new LazyCreationSegmentTree( lv, mid );
-        if( right == nullptr ) right = new LazyCreationSegmentTree( mid + 1, rv );
-        left->prog^=1, right->prog^=1;
+        auto mid = l + ( r - l ) / 2;
+        if( !left ) left = std::make_unique<LazyCreationSegmentTree>( l, mid );
+        if( !right ) right = std::make_unique<LazyCreationSegmentTree>( mid + 1, r );
+        left->prop^=1, right->prop^=1;
       }
-      prog = 0;
+      prop = false;
     }
   }
 
-  void update( int l, int r )
+  void update( int x, int y )
   {
 
-    ll mid = ( lv + rv ) / 2;
+		auto mid = l + ( r - l ) / 2;
 
-    if( lv != rv && left == nullptr ) left = new LazyCreationSegmentTree( lv, mid );
-    if( lv != rv && right == nullptr ) right = new LazyCreationSegmentTree( mid + 1, rv );
+    if( l != r && !left ) left = std::make_unique<LazyCreationSegmentTree>( l, mid );
+    if( l != r && !right ) right = std::make_unique<LazyCreationSegmentTree>( mid + 1, r );
     
     propagate();
 
-    if( lv == l && rv == r )
+    if( l == x && r == y )
     {
-      prog ^= 1;
+      prop = !prop;
       propagate();
       return; 
     }
 
-    if( mid >= r ) left->update( l, r );
-    else if( l > mid ) right->update( l, r );
-    else left->update( l, mid ), right->update( mid+1, r );
+    if( mid >= y ) left->update( x, y );
+    else if( x > mid ) right->update( x, y );
+    else left->update( x, mid ), right->update( mid + 1, y );
 
     left->propagate(), right->propagate();
     val = (left->val) + (right->val);
 
-    if( left->val == 0 ) 
-    {
-      delete left;
-      left = nullptr;
-    }
-
-    if( right-> val == 0 )
-    {
-     delete right;
-     right = nullptr;
-    }
+    if( left->val == 0 ) left.reset();
+    if( right-> val == 0 ) right.reset();
   }
 
 };

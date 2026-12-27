@@ -1,3 +1,5 @@
+#pragma once
+
 #include<memory>
 
 const int INITIAL_VALUE = 0;
