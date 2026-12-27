@@ -1,36 +1,19 @@
 #pragma once
 #include <memory>
+#include <cassert>
 
-struct LazyCreationSegmentTree
+template<typename T, typename P, T PROP_V( T, P, int ), P PROP_P( P, P ), T MERGE( T, T )>
+class LazyCreationSegmentTree
 {
-  std::unique_ptr<LazyCreationSegmentTree> left, right;
-  int val = 0, l, r;
-  bool prop = false;
-
+public:
   LazyCreationSegmentTree(int _l, int _r) : l ( _l ), r ( _r )
   {
   }
 
-  void propagate()
+  void update( int x, int y, P u )
   {
-    if( prop )
-    {
-      val = ( r - l + 1 ) - val;
-      if( l != r ) 
-      {
-        auto mid = l + ( r - l ) / 2;
-        if( !left ) left = std::make_unique<LazyCreationSegmentTree>( l, mid );
-        if( !right ) right = std::make_unique<LazyCreationSegmentTree>( mid + 1, r );
-        left->prop^=1, right->prop^=1;
-      }
-      prop = false;
-    }
-  }
-
-  void update( int x, int y )
-  {
-
-		auto mid = l + ( r - l ) / 2;
+		assert( l <= x && x <= y && y <= r );
+    int mid = l + ( r - l ) / 2;
 
     if( l != r && !left ) left = std::make_unique<LazyCreationSegmentTree>( l, mid );
     if( l != r && !right ) right = std::make_unique<LazyCreationSegmentTree>( mid + 1, r );
@@ -39,20 +22,41 @@ struct LazyCreationSegmentTree
 
     if( l == x && r == y )
     {
-      prop = !prop;
+      prop = PROP_P( prop, u );
       propagate();
       return; 
     }
 
-    if( mid >= y ) left->update( x, y );
-    else if( x > mid ) right->update( x, y );
-    else left->update( x, mid ), right->update( mid + 1, y );
+    if( mid >= y ) left->update( x, y, u );
+    else if( x > mid ) right->update( x, y, u );
+    else left->update( x, mid, u ), right->update( mid + 1, y, u );
 
     left->propagate(), right->propagate();
-    val = (left->val) + (right->val);
-
-    if( left->val == 0 ) left.reset();
-    if( right-> val == 0 ) right.reset();
+		val = MERGE( left->val, right->val );
   }
 
+	T value() const { return val; };
+	
+private:
+	std::unique_ptr<LazyCreationSegmentTree> left, right;
+	T val{};
+	P prop{};
+	int l, r;
+
+  void propagate()
+  {
+    if( prop != P{} )
+    {
+			val = PROP_V( val, prop, r - l + 1 );
+      if( l != r ) 
+      {
+        int mid = l + ( r - l ) / 2;
+        if( !left ) left = std::make_unique<LazyCreationSegmentTree>( l, mid );
+        if( !right ) right = std::make_unique<LazyCreationSegmentTree>( mid + 1, r );
+				left->prop = PROP_P( left->prop, prop );
+				right->prop = PROP_P( right->prop, prop );
+      }
+      prop = P{};
+    }
+  }
 };
