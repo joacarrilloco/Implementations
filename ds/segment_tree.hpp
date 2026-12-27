@@ -8,11 +8,11 @@ namespace ds
 // Segment tree over the positions [l, r]: set one position, query any range.
 //
 // T      type of the values
-// MERGE  joins the results of two neighbouring ranges, left one first
+// MERGE  ( left, right ) joins the results of two neighbouring ranges
 //
 // initial is the value of every position that has not been set. For a max tree
 // use the lowest possible value, for a min tree the highest one.
-template< typename T, T MERGE( const T&, const T& ) >
+template< typename T, auto MERGE >
 class SegmentTree
 {
 public:

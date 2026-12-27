@@ -27,17 +27,17 @@ Algorithms and data structures I wrote and used in ICPC contests (two-time ICPC 
 
 The headers in `ds/` are self-contained C++17 headers: include them, or paste them into a single-file submission. Everything is in `namespace ds`; in a contest you can add `using namespace ds;`.
 
+The functions you pass to the trees can be plain functions, or lambdas and objects like `std::ranges::max` and `std::plus{}`, which need C++20 as in this example:
+
 ```cpp
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include "ds/segment_tree.hpp"
 
-int max_merge( const int &a, const int &b ) { return std::max( a, b ); }
-
 int main()
 {
-  ds::SegmentTree<int, max_merge> t( 0, 3, std::numeric_limits<int>::lowest() );
+  ds::SegmentTree<int, std::ranges::max> t( 0, 3, std::numeric_limits<int>::lowest() );
   t.set_value( 1, -5 );
   t.set_value( 3, -2 );
   std::cout << t.query( 0, 2 ) << "\n";   // -5
@@ -66,4 +66,4 @@ The files in `tests/` have more examples. The other files are contest snippets t
 make test
 ```
 
-This needs `g++` and `make`. It builds and runs every `tests/*_test.cpp`, which compare each structure with a brute-force version on random inputs.
+This needs `make` and a `g++` with C++20. It builds and runs every `tests/*_test.cpp`, which compare each structure with a brute-force version on random inputs.

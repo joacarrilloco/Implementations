@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <functional>
 #include <iostream>
 #include <limits>
 #include <numeric>
@@ -45,6 +46,26 @@ void test_examples()
   text.set_value( 1, "b" );
   assert( text.value() == "abc" );
   assert( text.query( 1, 2 ) == "bc" );
+}
+
+// MERGE from the standard library, or as a lambda
+void test_cpp20_merges()
+{
+  ds::SegmentTree<int, std::ranges::max> max( 0, 3, LOWEST );
+  max.set_value( 1, -5 );
+  max.set_value( 3, -2 );
+  assert( max.query( 0, 2 ) == -5 );
+
+  ds::SegmentTree<int, std::plus{}> sum( 0, 3 );
+  sum.set_value( 1, 5 );
+  sum.set_value( 2, 7 );
+  assert( sum.query( 0, 1 ) == 5 );
+  assert( sum.value() == 12 );
+
+  ds::SegmentTree<int, []( int a, int b ) { return a ^ b; }> xors( 0, 3 );
+  xors.set_value( 0, 6 );
+  xors.set_value( 3, 3 );
+  assert( xors.value() == 5 );
 }
 
 void test_edge_cases()
@@ -111,6 +132,7 @@ void test_against_brute_force()
 int main()
 {
   test_examples();
+  test_cpp20_merges();
   test_edge_cases();
   test_against_brute_force();
   std::cout << "segment_tree: ok\n";

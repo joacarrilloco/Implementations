@@ -13,13 +13,8 @@ namespace ds
 // P       type of an update that is still pending; P{} means "nothing pending"
 // PROP_V  ( val, prop, len ) new value of a range of len positions after prop
 // PROP_P  ( older, newer )   one update that does the same as both, in order
-// MERGE   joins the values of two neighbouring ranges, left one first
-//
-// Every range starts as T{}, so MERGE( T{}, T{} ) must be T{}.
-//
-// Example, add to a range and read the total:
-//   PROP_V = val + prop * len,  PROP_P = older + newer,  MERGE = left + right
-template<typename T, typename P, T PROP_V( T, P, int ), P PROP_P( P, P ), T MERGE( T, T )>
+// MERGE   ( left, right )    joins the values of two neighbouring ranges
+template<typename T, typename P, auto PROP_V, auto PROP_P, auto MERGE>
 class LazySegmentTree
 {
 public:

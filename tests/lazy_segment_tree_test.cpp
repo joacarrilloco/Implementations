@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <functional>
 #include <iostream>
 #include <numeric>
 #include <random>
@@ -40,6 +41,24 @@ void test_examples()
   flip.update( 1, 4, true );   // 0 1 1 1 1 0 0 0
   flip.update( 3, 5, true );   // 0 1 1 0 0 1 0 0
   assert( flip.value() == 3 );
+}
+
+// The same trees with the standard library and lambdas
+void test_cpp20_functions()
+{
+  ds::LazySegmentTree<long long, long long,
+    []( long long val, long long add, int len ) { return val + add * len; },
+    std::plus{}, std::plus{}> sum( 0, 3 );
+  sum.update( 0, 2, 5 );   // 5 5 5 0
+  sum.update( 2, 3, 4 );   // 5 5 9 4
+  assert( sum.value() == 23 );
+
+  ds::LazySegmentTree<long long, long long,
+    []( long long val, long long add, int ) { return val + add; },
+    std::plus{}, std::ranges::max> max( 0, 3 );
+  max.update( 0, 2, 5 );
+  max.update( 2, 3, 4 );
+  assert( max.value() == 9 );
 }
 
 void test_edge_cases()
@@ -93,6 +112,7 @@ void test_against_brute_force()
 int main()
 {
   test_examples();
+  test_cpp20_functions();
   test_edge_cases();
   test_against_brute_force();
   std::cout << "lazy_segment_tree: ok\n";
